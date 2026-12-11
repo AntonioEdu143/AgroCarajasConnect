@@ -1,3 +1,21 @@
+# Configuração local
 /.env
+/.env.*
+!/.env.example
+!/.env.template
 
+# Ambiente e bytecode do Python
+/.venv/
 __pycache__/
+*.py[cod]
+
+# Ferramentas de desenvolvimento do Python
+/.pytest_cache/
+/.ruff_cache/
+/.coverage
+/htmlcov/
+
+# Pacotes e artefatos do backend
+/build/
+/dist/
+*.egg-info/
