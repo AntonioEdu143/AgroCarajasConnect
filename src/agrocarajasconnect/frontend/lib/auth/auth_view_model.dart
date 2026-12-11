@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -93,9 +94,19 @@ class AuthViewModel extends ChangeNotifier {
   }
 
   void logout() {
+    final token = session?.token;
     _session = null;
     error = null;
     writeSession(null);
     notifyListeners();
+    if (token != null) unawaited(_revoke(token));
+  }
+
+  Future<void> _revoke(String token) async {
+    try {
+      await ApiClient(token: token).post('/logout', const {});
+    } on ApiException {
+      // A disconnected device can still clear its local session immediately.
+    }
   }
 }
