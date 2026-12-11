@@ -81,6 +81,12 @@ class ApiClient {
       final remaining = detail['saldo_disponivel'];
       return remaining == null ? message : '$message Disponível: $remaining.';
     }
+    if (detail is List && detail.isNotEmpty) {
+      final first = detail.first;
+      if (first is JsonObject && first['msg'] is String) {
+        return (first['msg'] as String).replaceFirst('Value error, ', '');
+      }
+    }
     return 'A API não aceitou a solicitação.';
   }
 

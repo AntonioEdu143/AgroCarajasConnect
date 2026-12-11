@@ -4,8 +4,10 @@ from secrets import token_urlsafe
 from fastapi import APIRouter, HTTPException, Response
 from sqlalchemy import delete, select
 
-from ..models import CredencialUsuario, SessaoUsuario, Usuario
-from ..schemas.auth import LoginInput, LoginOutput, UsuarioAutenticado
+from ..models import CredencialUsuario, EixoRural, SessaoUsuario, Usuario
+from ..schemas.auth import LoginInput, LoginOutput, ProfileInput, UsuarioAutenticado
+from ..schemas.freight import RuralAxisOutput
+from ..services.profiles import create_profile
 from ..services.security import hash_token, password_matches
 from .dependencies import BearerCredentials, DatabaseSession
 
@@ -26,7 +28,26 @@ def login(
     if not password_matches(data.senha.get_secret_value(), password_hash):
         raise HTTPException(401, "CPF/CNPJ ou senha inválidos.")
 
-    user = account[0]
+    return _start_session(account[0], session, response)
+
+
+@router.get("/cadastro/eixos", response_model=list[RuralAxisOutput])
+def registration_axes(session: DatabaseSession) -> list[EixoRural]:
+    return list(
+        session.scalars(select(EixoRural).order_by(EixoRural.nome_polo, EixoRural.id))
+    )
+
+
+@router.post("/perfis", status_code=201, response_model=LoginOutput)
+def register_profile(
+    data: ProfileInput, session: DatabaseSession, response: Response
+) -> LoginOutput:
+    return _start_session(create_profile(session, data), session, response)
+
+
+def _start_session(
+    user: Usuario, session: DatabaseSession, response: Response
+) -> LoginOutput:
     now = datetime.now(UTC)
     expires_at = now + timedelta(hours=12)
     token = token_urlsafe(32)
