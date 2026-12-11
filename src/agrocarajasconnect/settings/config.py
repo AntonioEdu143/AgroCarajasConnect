@@ -1,6 +1,6 @@
 from functools import lru_cache
 
-from sqlalchemy import Connection, URL, create_engine
+from sqlalchemy import URL, Connection, create_engine
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
@@ -13,10 +13,9 @@ def get_settings() -> Settings:
     return Settings()  # pyright: ignore[reportCallIssue]
 
 
-@lru_cache
-def get_engine() -> Engine:
+def database_url() -> URL:
     settings = get_settings()
-    url = URL.create(
+    return URL.create(
         drivername="postgresql+psycopg",
         username=settings.user,
         password=settings.password.get_secret_value(),
@@ -24,8 +23,12 @@ def get_engine() -> Engine:
         port=settings.port,
         database=settings.db,
     )
+
+
+@lru_cache
+def get_engine() -> Engine:
     return create_engine(
-        url,
+        database_url(),
         pool_pre_ping=True,
         connect_args={"connect_timeout": 5},
     )
