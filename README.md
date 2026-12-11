@@ -68,3 +68,18 @@ O fluxo de perfis segue MVVM em `frontend/lib/profiles/`. Os modelos contêm
 os dados de exemplo, os ViewModels preparam o estado da tela e as Views montam
 a interface. O Provider disponibiliza o ViewModel de cada tela, e os
 componentes compartilhados ficam em `frontend/lib/ui/`.
+
+### Banco local no navegador
+
+O Flutter abre o SQLite com Drift ao iniciar. O schema local v1 contém
+`local_offers` e `pending_operations`. O banco fica no armazenamento do
+navegador, separado do PostgreSQL da API. A edição e a sincronização de ofertas
+são etapas posteriores.
+
+Os arquivos `web/sqlite3.wasm` e `web/drift_worker.js` vêm da
+[release Drift 2.36.0](https://github.com/simolus3/drift/releases/tag/drift-2.36.0).
+Ao atualizar o Drift, atualize os dois arquivos juntos. Em produção, sirva
+`sqlite3.wasm` com `Content-Type: application/wasm`.
+
+Após editar o schema, execute `dart run build_runner build` na pasta do frontend
+para atualizar o código gerado.
