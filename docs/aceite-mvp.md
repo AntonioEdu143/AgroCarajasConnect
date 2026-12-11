@@ -99,3 +99,19 @@ da interface para `index.html`.
 Registre o resultado por dispositivo, navegador, commit e passo do roteiro.
 O teste HTTP cobre a API. Os passos do Android e do painel exigem execução na
 interface antes de marcar a issue como aceita.
+
+## Evidências em 11/12/2026
+
+- **Chrome em viewport móvel de 420 px.** O produtor entrou pelo formulário,
+  salvou uma oferta com a rede desativada e recuperou o registro em uma nova aba
+  com o servidor desligado. Com o servidor restaurado e o evento de reconexão
+  simulado, a API publicou uma única oferta.
+- **Chrome com a API e PostgreSQL.** O comprador entrou pelo formulário,
+  reservou 30 kg, viu o pedido na interface e o saldo caiu de 40 kg para 10 kg.
+- **Roteiro HTTP.** Os quatro perfis entraram, o reenvio por UUID preservou
+  uma única oferta, duas cargas compartilharam uma viagem com rateio de
+  R$ 30,00 e R$ 70,00, e a interdição bloqueou as duas ordens de colheita.
+  Após a liberação da via, ambas exibiram a quantidade e a janela de embarque.
+
+A execução do roteiro completo em um Android físico e a validação de frete
+e ocorrências pela interface seguem pendentes.
