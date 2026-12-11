@@ -1,5 +1,6 @@
 from datetime import datetime
 from decimal import Decimal
+from uuid import UUID
 
 from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Numeric, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -40,6 +41,7 @@ class ReservaFrete(Base):
         ForeignKey("pedidos_compra.id"), index=True
     )
     volume_ocupado: Mapped[Decimal] = mapped_column(Numeric(10, 2))
+    chave_idempotencia: Mapped[UUID | None] = mapped_column(unique=True)
     status_vaga: Mapped[StatusVagaFrete] = mapped_column(
         server_default=StatusVagaFrete.VAGA_RESERVADA
     )
