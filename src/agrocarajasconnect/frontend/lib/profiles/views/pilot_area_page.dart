@@ -20,6 +20,7 @@ import '../../ui/widgets/app_frame.dart';
 import '../../ui/widgets/page_intro.dart';
 import '../models/demo_profile.dart';
 import 'components/profile_icon.dart';
+import 'road_conditions.dart';
 
 class PilotAreaPage extends StatelessWidget {
   const PilotAreaPage({super.key, this.expectedProfile});
@@ -97,6 +98,18 @@ class PilotAreaPage extends StatelessWidget {
                 child: session.profile == DemoProfile.comprador
                     ? const BuyerCatalog()
                     : const OfferCatalog(),
+              ),
+            if (session.isFieldProfile)
+              Builder(
+                builder: (context) {
+                  final sync = context.watch<SyncViewModel>();
+                  return RoadConditions(
+                    api: auth!.api,
+                    eixoId: session.eixoId,
+                    queueReport: sync.queueReport,
+                    syncRevision: sync.completed,
+                  );
+                },
               ),
             if (session.profile != DemoProfile.motorista) const OrdersList(),
             if (session.isFieldProfile)
