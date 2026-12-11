@@ -1,3 +1,4 @@
+from .auth import CredencialUsuario, SessaoUsuario
 from .base import Base
 from .cadastros import EixoRural, Usuario, Veiculo
 from .compras import ItemPedido, OfertaColheita, PedidoCompra
@@ -6,6 +7,7 @@ from .frete import Rateio, ReservaFrete, RotaFrete
 
 __all__ = [
     "Base",
+    "CredencialUsuario",
     "EixoRural",
     "ItemPedido",
     "OcorrenciaViaria",
@@ -16,6 +18,7 @@ __all__ = [
     "ReservaFrete",
     "RotaFrete",
     "SemaforoEscoamento",
+    "SessaoUsuario",
     "Usuario",
     "Veiculo",
 ]
