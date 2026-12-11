@@ -3,11 +3,19 @@ from decimal import Decimal
 from typing import Annotated, Self
 from uuid import UUID
 
-from pydantic import BaseModel, Field, StringConstraints, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    Field,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
 
 from ..models.enums import PerecibilidadeTipo, StatusSync
 
-Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)]
+Text = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)
+]
 Quantity = Annotated[Decimal, Field(gt=0, max_digits=10, decimal_places=2)]
 Money = Annotated[Decimal, Field(ge=0, max_digits=10, decimal_places=2)]
 

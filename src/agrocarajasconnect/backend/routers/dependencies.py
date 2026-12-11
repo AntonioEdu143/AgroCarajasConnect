@@ -21,11 +21,12 @@ def db_session() -> Iterator[Session]:
 
 
 DatabaseSession = Annotated[Session, Depends(db_session)]
+BearerCredentials = Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)]
 
 
 def require_user(
     session: DatabaseSession,
-    authorization: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
+    authorization: BearerCredentials,
 ) -> Usuario:
     user = None
     if authorization and len(authorization.credentials) == 43:

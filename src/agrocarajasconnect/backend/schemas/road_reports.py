@@ -54,15 +54,17 @@ class RoadReportInput(BaseModel):
         return value
 
 
-class RoadReportOutput(BaseModel):
+class RoadReportSummary(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    autor_id: int
     eixo_id: int | None
     tipo: TipoOcorrencia
     trafegabilidade: NivelTrafegabilidade
+    registrado_em: datetime
+
+
+class RoadReportOutput(RoadReportSummary):
+    autor_id: int
     latitude: Decimal
     longitude: Decimal
-    foto_url: str | None
-    registrado_em: datetime

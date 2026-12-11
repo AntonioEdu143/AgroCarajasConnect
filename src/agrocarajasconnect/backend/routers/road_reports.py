@@ -6,23 +6,33 @@ from sqlalchemy.dialects.postgresql import insert
 
 from ..models import EixoRural, OcorrenciaViaria, PedidoCompra
 from ..models.enums import PerfilUsuario
-from ..schemas.road_reports import RoadReportInput, RoadReportOutput
+from ..schemas.road_reports import RoadReportInput, RoadReportOutput, RoadReportSummary
 from ..services.harvest import CONFIRMED_ORDER_STATES, refresh_harvest_order
 from .dependencies import AuthenticatedUser, DatabaseSession, require_profile
 
 router = APIRouter(prefix="/ocorrencias", tags=["Ocorrências viárias"])
 
 
-@router.get("", response_model=list[RoadReportOutput])
+@router.get("", response_model=list[RoadReportSummary])
 def list_reports(
     session: DatabaseSession, user: AuthenticatedUser, eixo_id: int | None = None
-) -> list[OcorrenciaViaria]:
-    query = select(OcorrenciaViaria).order_by(
-        OcorrenciaViaria.registrado_em.desc(), OcorrenciaViaria.id.desc()
+) -> list[RoadReportSummary]:
+    require_profile(
+        user, PerfilUsuario.PRODUTOR_RURAL, PerfilUsuario.MOTORISTA_FRETEIRO
     )
+    query = select(
+        OcorrenciaViaria.id,
+        OcorrenciaViaria.eixo_id,
+        OcorrenciaViaria.tipo,
+        OcorrenciaViaria.trafegabilidade,
+        OcorrenciaViaria.registrado_em,
+    ).order_by(OcorrenciaViaria.registrado_em.desc(), OcorrenciaViaria.id.desc())
     if eixo_id is not None:
         query = query.where(OcorrenciaViaria.eixo_id == eixo_id)
-    return list(session.scalars(query.limit(100)))
+    return [
+        RoadReportSummary.model_validate(row)
+        for row in session.execute(query.limit(100))
+    ]
 
 
 @router.post("", status_code=201, response_model=RoadReportOutput)
