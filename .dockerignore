@@ -1,0 +1,12 @@
+.git
+.venv
+.env
+.env.*
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/.dart_tool
+**/.flutter-plugins-dependencies
+**/build
+**/coverage
+dist
