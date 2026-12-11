@@ -1,0 +1,48 @@
+# AgroCaraj-s-Connect
+Desenvolver uma plataforma web leve e acessível que conecte produtores rurais, transportadores, compradores urbanos e gestores públicos de Parauapebas, otimizando o escoamento compartilhado e a venda antecipada da produção agrícola durante o período chuvoso com base nas condições climáticas e de trafegabilidade das estradas vicinais.
+
+## Executar a API localmente
+
+Use Python 3.14, [uv](https://docs.astral.sh/uv/) e Docker Compose. Execute os comandos a partir da raiz do repositório.
+
+```bash
+test -f .env || cp example.env .env
+uv sync
+docker compose up -d --wait db
+docker compose ps db
+uv run agrocarajasconnect
+```
+
+A API responde em `http://127.0.0.1:8000`. Configure `POSTGRES_USER`, `POSTGRES_PASSWORD` e `POSTGRES_DB` no `.env`. A conexão usa `POSTGRES_HOST` (padrão `127.0.0.1`) e `POSTGRES_PORT` (padrão `5432`, a porta publicada pelo Compose).
+
+## Verificar a API e o banco
+
+Em outro terminal, com a API rodando:
+
+```bash
+curl -i http://127.0.0.1:8000/health
+curl -i http://127.0.0.1:8000/ready
+```
+
+`GET /health` retorna `200` com `{"status":"ok"}` quando a API responde. `GET /ready` executa `SELECT 1` e retorna `200` com `{"status":"ready"}` quando o PostgreSQL está acessível. Se o banco estiver indisponível, `/ready` retorna `503` com `{"detail":"PostgreSQL indisponível"}`.
+
+Para testar a recuperação no ambiente local:
+
+```bash
+docker compose stop db
+curl -i http://127.0.0.1:8000/health  # 200
+curl -i http://127.0.0.1:8000/ready   # 503
+docker compose up -d --wait db
+curl -i http://127.0.0.1:8000/ready   # 200
+```
+
+## Estrutura da API
+
+`api.py` cria a aplicação e inclui o roteador base em `routers/base.py`. Registre novos roteadores nesse módulo.
+
+- `routers/` recebe as requisições HTTP e transforma os resultados e erros em respostas.
+- `services/` coordena as operações e define quando a API está pronta.
+- `repositories/` executa consultas ao banco usando as conexões do SQLAlchemy.
+- `settings/` agrupa a configuração do projeto. `database.py` lê as variáveis com Pydantic, e `config.py` configura o engine e as sessões do SQLAlchemy.
+- `schemas/` define os contratos HTTP com Pydantic.
+- `models/` contém a base declarativa do SQLAlchemy para os modelos da migração S1.2.
