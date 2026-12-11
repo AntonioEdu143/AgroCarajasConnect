@@ -20,8 +20,9 @@ class _LocalOffersListState extends State<LocalOffersList> {
   Widget build(BuildContext context) => StreamBuilder<List<LocalOffer>>(
     stream: _offers,
     builder: (context, snapshot) {
-      if (snapshot.hasError)
+      if (snapshot.hasError) {
         return const Text('A lista local está indisponível.');
+      }
       final offers = snapshot.data;
       if (offers == null) return const LinearProgressIndicator();
       return Card(
