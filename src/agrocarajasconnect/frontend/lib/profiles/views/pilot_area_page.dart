@@ -1,0 +1,48 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../../auth/auth_view_model.dart';
+import '../../auth/login_page.dart';
+import '../../ui/widgets/app_frame.dart';
+import '../../ui/widgets/page_intro.dart';
+import '../models/demo_profile.dart';
+import 'components/profile_icon.dart';
+
+class PilotAreaPage extends StatelessWidget {
+  const PilotAreaPage({super.key, this.expectedProfile});
+
+  final DemoProfile? expectedProfile;
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = context.watch<AuthViewModel?>();
+    final session = auth?.session;
+    if (session == null) return const LoginPage();
+    if (expectedProfile != null && session.profile != expectedProfile) {
+      return AppFrame(
+        child: FilledButton(
+          onPressed: () =>
+              Navigator.of(context)
+                  .pushReplacementNamed(session.profile.pilotRoute),
+          child: const Text('Abrir minha área'),
+        ),
+      );
+    }
+
+    return AppFrame(
+      action: TextButton(
+        onPressed: () {
+          auth!.logout();
+          Navigator.of(context).popUntil((route) => route.isFirst);
+        },
+        child: const Text('Sair'),
+      ),
+      child: PageIntro(
+        eyebrow: session.profile.label,
+        title: session.name,
+        description: 'Sessão do piloto',
+        icon: session.profile.icon,
+      ),
+    );
+  }
+}

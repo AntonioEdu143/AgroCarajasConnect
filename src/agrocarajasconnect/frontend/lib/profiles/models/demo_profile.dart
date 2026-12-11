@@ -7,5 +7,7 @@ enum DemoProfile {
 
   final String label;
 
+  String get pilotRoute => '/$name';
+
   String get demoRoute => '/demonstracao/$name';
 }

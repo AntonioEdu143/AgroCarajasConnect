@@ -1,0 +1,101 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+
+import '../data/remote/api_client.dart';
+import '../profiles/models/demo_profile.dart';
+import 'session_storage_stub.dart'
+    if (dart.library.js_interop) 'session_storage_web.dart';
+
+class PilotSession {
+  PilotSession.fromJson(this.json)
+    : token = json['access_token'] as String,
+      expiresAt = DateTime.parse(json['expires_at'] as String),
+      user = json['usuario'] as JsonObject;
+
+  final JsonObject json;
+  final String token;
+  final DateTime expiresAt;
+  final JsonObject user;
+
+  int get id => user['id'] as int;
+  String get name => user['nome'] as String;
+  int? get eixoId => user['eixo_id'] as int?;
+
+  DemoProfile get profile => switch (user['perfil']) {
+    'PRODUTOR_RURAL' => DemoProfile.produtor,
+    'COMPRADOR_URBANO' => DemoProfile.comprador,
+    'MOTORISTA_FRETEIRO' => DemoProfile.motorista,
+    _ => throw const FormatException('Perfil fora do piloto.'),
+  };
+
+  bool get isValid => expiresAt.isAfter(DateTime.now());
+  bool get isFieldProfile => profile != DemoProfile.comprador;
+}
+
+class AuthViewModel extends ChangeNotifier {
+  AuthViewModel([this._client = const ApiClient()]) {
+    final stored = readSession();
+    if (stored != null) {
+      try {
+        final restored = PilotSession.fromJson(
+          jsonDecode(stored) as JsonObject,
+        );
+        if (restored.isValid && restored.isFieldProfile) {
+          _session = restored;
+        }
+      } catch (_) {
+        // Invalid or outdated local session data is cleared below.
+      }
+      if (_session == null) writeSession(null);
+    }
+  }
+
+  final ApiClient _client;
+  PilotSession? _session;
+  bool busy = false;
+  String? error;
+
+  PilotSession? get session {
+    final active = _session;
+    return active != null && active.isValid ? active : null;
+  }
+
+  ApiClient get api => ApiClient(token: session?.token);
+
+  Future<PilotSession?> login(String identifier, String password) async {
+    busy = true;
+    error = null;
+    notifyListeners();
+    try {
+      final response = await _client.post('/login', {
+        'cpf_cnpj': identifier,
+        'senha': password,
+      });
+      final signedIn = PilotSession.fromJson(response as JsonObject);
+      if (!signedIn.isValid) throw const FormatException('Sessão expirada.');
+      final isField = signedIn.isFieldProfile;
+      _session = signedIn;
+      writeSession(isField ? jsonEncode(signedIn.json) : null);
+      return signedIn;
+    } on ApiException catch (exception) {
+      error = exception.statusCode == 401
+          ? 'CPF, CNPJ ou senha inválidos.'
+          : exception.message;
+      return null;
+    } catch (_) {
+      error = 'A resposta da API não permitiu abrir uma sessão.';
+      return null;
+    } finally {
+      busy = false;
+      notifyListeners();
+    }
+  }
+
+  void logout() {
+    _session = null;
+    error = null;
+    writeSession(null);
+    notifyListeners();
+  }
+}
