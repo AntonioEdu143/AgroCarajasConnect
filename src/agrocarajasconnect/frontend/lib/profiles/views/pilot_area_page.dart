@@ -3,6 +3,10 @@ import 'package:provider/provider.dart';
 
 import '../../auth/auth_view_model.dart';
 import '../../auth/login_page.dart';
+import '../../data/local/local_database.dart';
+import '../../offers/offer_editor_view_model.dart';
+import '../../offers/offer_form.dart';
+import '../../offers/offer_store.dart';
 import '../../ui/widgets/app_frame.dart';
 import '../../ui/widgets/page_intro.dart';
 import '../models/demo_profile.dart';
@@ -37,11 +41,25 @@ class PilotAreaPage extends StatelessWidget {
         },
         child: const Text('Sair'),
       ),
-      child: PageIntro(
-        eyebrow: session.profile.label,
-        title: session.name,
-        description: 'Sessão do piloto',
-        icon: session.profile.icon,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PageIntro(
+            eyebrow: session.profile.label,
+            title: session.name,
+            description: 'Sessão do piloto',
+            icon: session.profile.icon,
+          ),
+          if (session.profile == DemoProfile.produtor) ...[
+            const SizedBox(height: 20),
+            ChangeNotifierProvider(
+              create: (context) => OfferEditorViewModel(
+                OfferStore(context.read<LocalDatabase>(), session.id),
+              ),
+              child: const OfferForm(),
+            ),
+          ],
+        ],
       ),
     );
   }
