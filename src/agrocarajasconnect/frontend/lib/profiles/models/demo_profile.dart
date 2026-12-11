@@ -1,0 +1,9 @@
+enum DemoProfile {
+  produtor('Produtor'),
+  comprador('Comprador'),
+  motorista('Motorista');
+
+  const DemoProfile(this.label);
+
+  final String label;
+}

@@ -1,0 +1,7 @@
+# Metadados e dependências locais do Dart e do Flutter
+/.dart_tool/
+/.flutter-plugins-dependencies
+
+# Artefatos do Flutter Web e relatórios de testes
+/build/
+/coverage/
