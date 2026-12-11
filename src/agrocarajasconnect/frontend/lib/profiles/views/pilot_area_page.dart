@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../auth/auth_view_model.dart';
 import '../../auth/login_page.dart';
 import '../../data/local/local_database.dart';
+import '../../freight/freight_panel.dart';
 import '../../offers/local_offers.dart';
 import '../../offers/offer_catalog.dart';
 import '../../offers/offer_catalog_view_model.dart';
@@ -98,6 +99,14 @@ class PilotAreaPage extends StatelessWidget {
                     : const OfferCatalog(),
               ),
             if (session.profile != DemoProfile.motorista) const OrdersList(),
+            if (session.isFieldProfile)
+              Builder(
+                builder: (context) => FreightPanel(
+                  api: auth!.api,
+                  sync: context.read<SyncViewModel>(),
+                  isDriver: session.profile == DemoProfile.motorista,
+                ),
+              ),
           ],
         ),
       ),
