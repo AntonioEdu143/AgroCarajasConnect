@@ -6,4 +6,6 @@ enum DemoProfile {
   const DemoProfile(this.label);
 
   final String label;
+
+  String get demoRoute => '/demonstracao/$name';
 }

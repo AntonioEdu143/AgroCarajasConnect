@@ -3,11 +3,9 @@ import 'package:provider/provider.dart';
 
 import '../../ui/widgets/app_frame.dart';
 import '../../ui/widgets/page_intro.dart';
-import '../view_models/profile_area_view_model.dart';
 import '../view_models/profile_selection_view_model.dart';
 import 'components/profile_card.dart';
 import 'components/profile_icon.dart';
-import 'profile_area_page.dart';
 
 class ProfileSelectionPage extends StatelessWidget {
   const ProfileSelectionPage({super.key});
@@ -58,14 +56,7 @@ class ProfileSelectionPage extends StatelessWidget {
             child: FilledButton(
               onPressed: selected == null
                   ? null
-                  : () => Navigator.of(context).push<void>(
-                      MaterialPageRoute(
-                        builder: (_) => Provider(
-                          create: (_) => ProfileAreaViewModel(selected),
-                          child: const ProfileAreaPage(),
-                        ),
-                      ),
-                    ),
+                  : () => Navigator.of(context).pushNamed(selected.demoRoute),
               child: const Text('Acessar área'),
             ),
           ),
