@@ -1,7 +1,12 @@
 @TestOn('vm')
 library;
 
+import 'dart:async';
+
 import 'package:agrocarajas_connect_web/data/local/local_database.dart';
+import 'package:agrocarajas_connect_web/data/remote/api_client.dart';
+import 'package:agrocarajas_connect_web/offers/offer_store.dart';
+import 'package:agrocarajas_connect_web/sync/sync_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/open_database_unsupported.dart'
@@ -35,7 +40,7 @@ void main() {
   setUp(() => database = openTestDatabase());
   tearDown(() => database.close());
 
-  test('cria o schema v1 e grava uma oferta e operação juntas', () async {
+  test('cria o schema v4 e grava uma oferta e operação juntas', () async {
     await database.transaction(() async {
       await database.into(database.localOffers).insert(offer(offerId));
       await database
@@ -46,7 +51,7 @@ void main() {
     final version = await database
         .customSelect('PRAGMA user_version')
         .getSingle();
-    expect(version.read<int>('user_version'), 1);
+    expect(version.read<int>('user_version'), 4);
 
     final saved = await database.select(database.localOffers).getSingle();
     expect(saved.id, offerId);
@@ -86,4 +91,64 @@ void main() {
       hasLength(1),
     );
   });
+
+  test(
+    'repete o mesmo UUID se a confirmação da publicação se perder',
+    () async {
+      final api = _LostConfirmationApi();
+      final sync = SyncViewModel(database, 10, api);
+      addTearDown(sync.dispose);
+
+      await OfferStore(database, 10).save(
+        const OfferDraft(
+          product: 'Banana-prata',
+          category: 'Fruta',
+          unit: 'kg',
+          quantityHundredths: 12050,
+          priceCents: 325,
+          perishability: OfferPerishability.media,
+          startsOn: '2026-12-12',
+          endsOn: '2026-12-15',
+        ),
+      );
+      await api.firstAttempt.future.timeout(const Duration(seconds: 3));
+      await _waitFor(() => !sync.running && sync.error != null);
+      expect(
+        await database.select(database.pendingOperations).get(),
+        hasLength(1),
+      );
+
+      await sync.syncNow();
+      expect(api.requests, hasLength(2));
+      expect(api.requests.toSet(), hasLength(1));
+      expect(await database.select(database.pendingOperations).get(), isEmpty);
+      expect(
+        (await database.select(database.localOffers).getSingle()).syncStatus,
+        OfferSyncStatus.synced,
+      );
+    },
+  );
+}
+
+class _LostConfirmationApi extends ApiClient {
+  final firstAttempt = Completer<void>();
+  final requests = <String>[];
+
+  @override
+  Future<Object?> post(String path, JsonObject body) async {
+    expect(path, '/ofertas');
+    requests.add(body['id'] as String);
+    if (requests.length == 1) {
+      firstAttempt.complete();
+      throw const ApiException('A resposta da publicação se perdeu.');
+    }
+    return body;
+  }
+}
+
+Future<void> _waitFor(bool Function() condition) async {
+  for (var turn = 0; turn < 200 && !condition(); turn++) {
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
+  expect(condition(), isTrue);
 }

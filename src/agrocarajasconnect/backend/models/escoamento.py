@@ -1,5 +1,6 @@
 from datetime import datetime
 from decimal import Decimal
+from uuid import UUID
 
 from sqlalchemy import DateTime, ForeignKey, Numeric, Text, false, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -24,6 +25,7 @@ class OcorrenciaViaria(Base):
     latitude: Mapped[Decimal] = mapped_column(Numeric(9, 6))
     longitude: Mapped[Decimal] = mapped_column(Numeric(9, 6))
     foto_url: Mapped[str | None]
+    chave_idempotencia: Mapped[UUID | None] = mapped_column(unique=True)
     validacao_comunitaria: Mapped[int | None]
     sync_status: Mapped[StatusSync] = mapped_column(
         server_default=StatusSync.SINCRONIZADO

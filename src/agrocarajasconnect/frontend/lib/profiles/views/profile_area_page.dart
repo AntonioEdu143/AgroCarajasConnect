@@ -16,7 +16,14 @@ class ProfileAreaPage extends StatelessWidget {
     final viewModel = context.watch<ProfileAreaViewModel>();
     return AppFrame(
       action: TextButton.icon(
-        onPressed: () => Navigator.of(context).pop(),
+        onPressed: () {
+          final navigator = Navigator.of(context);
+          if (navigator.canPop()) {
+            navigator.pop();
+          } else {
+            navigator.pushReplacementNamed('/');
+          }
+        },
         icon: const Icon(Icons.swap_horiz),
         label: const Text('Trocar perfil'),
       ),

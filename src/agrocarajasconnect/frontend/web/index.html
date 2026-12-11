@@ -6,9 +6,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="AgroCarajás Connect, conexão entre produtores rurais, compradores e motoristas.">
     <meta name="theme-color" content="#f7f8f1">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
     <title>AgroCarajás Connect</title>
   </head>
   <body style="margin: 0; background: #f7f8f1">
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('offline-worker.js')
+            .catch(error => console.debug('Cache offline indisponível neste build.', error));
+        });
+      }
+    </script>
     <script src="flutter_bootstrap.js" async></script>
   </body>
 </html>
