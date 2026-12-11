@@ -10,6 +10,9 @@ import '../../offers/offer_catalog_view_model.dart';
 import '../../offers/offer_editor_view_model.dart';
 import '../../offers/offer_form.dart';
 import '../../offers/offer_store.dart';
+import '../../orders/buyer_catalog.dart';
+import '../../orders/orders_list.dart';
+import '../../orders/orders_view_model.dart';
 import '../../sync/sync_banner.dart';
 import '../../sync/sync_view_model.dart';
 import '../../ui/widgets/app_frame.dart';
@@ -38,10 +41,19 @@ class PilotAreaPage extends StatelessWidget {
       );
     }
 
-    return ChangeNotifierProvider(
+    return MultiProvider(
       key: ValueKey(session.id),
-      create: (context) =>
-          SyncViewModel(context.read<LocalDatabase>(), session.id, auth!.api),
+      providers: [
+        ChangeNotifierProvider(
+          create: (context) => SyncViewModel(
+            context.read<LocalDatabase>(),
+            session.id,
+            auth!.api,
+          ),
+        ),
+        if (session.profile != DemoProfile.motorista)
+          ChangeNotifierProvider(create: (_) => OrdersViewModel(auth!.api)),
+      ],
       child: AppFrame(
         action: TextButton(
           onPressed: () {
@@ -81,8 +93,11 @@ class PilotAreaPage extends StatelessWidget {
                   session.id,
                   context.read<SyncViewModel>(),
                 ),
-                child: const OfferCatalog(),
+                child: session.profile == DemoProfile.comprador
+                    ? const BuyerCatalog()
+                    : const OfferCatalog(),
               ),
+            if (session.profile != DemoProfile.motorista) const OrdersList(),
           ],
         ),
       ),

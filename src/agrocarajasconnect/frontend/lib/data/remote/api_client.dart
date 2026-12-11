@@ -60,7 +60,7 @@ class ApiClient {
       if (response.statusCode < 200 || response.statusCode >= 300) {
         final detail = content is JsonObject ? content['detail'] : null;
         throw ApiException(
-          detail is String ? detail : 'A API não aceitou a solicitação.',
+          _errorMessage(detail),
           statusCode: response.statusCode,
         );
       }
@@ -72,6 +72,16 @@ class ApiClient {
     } finally {
       client.close();
     }
+  }
+
+  String _errorMessage(Object? detail) {
+    if (detail is String) return detail;
+    if (detail is JsonObject && detail['mensagem'] is String) {
+      final message = detail['mensagem'] as String;
+      final remaining = detail['saldo_disponivel'];
+      return remaining == null ? message : '$message Disponível: $remaining.';
+    }
+    return 'A API não aceitou a solicitação.';
   }
 
   Object? _decode(List<int> bytes) {
