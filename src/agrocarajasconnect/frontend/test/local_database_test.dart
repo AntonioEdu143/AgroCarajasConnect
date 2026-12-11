@@ -35,7 +35,7 @@ void main() {
   setUp(() => database = openTestDatabase());
   tearDown(() => database.close());
 
-  test('cria o schema v2 e grava uma oferta e operação juntas', () async {
+  test('cria o schema v3 e grava uma oferta e operação juntas', () async {
     await database.transaction(() async {
       await database.into(database.localOffers).insert(offer(offerId));
       await database
@@ -46,7 +46,7 @@ void main() {
     final version = await database
         .customSelect('PRAGMA user_version')
         .getSingle();
-    expect(version.read<int>('user_version'), 2);
+    expect(version.read<int>('user_version'), 3);
 
     final saved = await database.select(database.localOffers).getSingle();
     expect(saved.id, offerId);

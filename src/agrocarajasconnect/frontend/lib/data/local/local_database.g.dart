@@ -864,6 +864,17 @@ class $PendingOperationsTable extends PendingOperations
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
+  );
+  @override
+  late final GeneratedColumn<String> payload = GeneratedColumn<String>(
+    'payload',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _ownerIdMeta = const VerificationMeta(
     'ownerId',
   );
@@ -888,7 +899,13 @@ class $PendingOperationsTable extends PendingOperations
     defaultValue: currentDateAndTime,
   );
   @override
-  List<GeneratedColumn> get $columns => [type, entityId, ownerId, createdAt];
+  List<GeneratedColumn> get $columns => [
+    type,
+    entityId,
+    payload,
+    ownerId,
+    createdAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -908,6 +925,12 @@ class $PendingOperationsTable extends PendingOperations
       );
     } else if (isInserting) {
       context.missing(_entityIdMeta);
+    }
+    if (data.containsKey('payload')) {
+      context.handle(
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
+      );
     }
     if (data.containsKey('owner_id')) {
       context.handle(
@@ -940,6 +963,10 @@ class $PendingOperationsTable extends PendingOperations
         DriftSqlType.string,
         data['${effectivePrefix}entity_id'],
       )!,
+      payload: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload'],
+      ),
       ownerId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}owner_id'],
@@ -966,11 +993,13 @@ class PendingOperation extends DataClass
     implements Insertable<PendingOperation> {
   final PendingOperationType type;
   final String entityId;
+  final String? payload;
   final int? ownerId;
   final DateTime createdAt;
   const PendingOperation({
     required this.type,
     required this.entityId,
+    this.payload,
     this.ownerId,
     required this.createdAt,
   });
@@ -983,6 +1012,9 @@ class PendingOperation extends DataClass
       );
     }
     map['entity_id'] = Variable<String>(entityId);
+    if (!nullToAbsent || payload != null) {
+      map['payload'] = Variable<String>(payload);
+    }
     if (!nullToAbsent || ownerId != null) {
       map['owner_id'] = Variable<int>(ownerId);
     }
@@ -994,6 +1026,9 @@ class PendingOperation extends DataClass
     return PendingOperationsCompanion(
       type: Value(type),
       entityId: Value(entityId),
+      payload: payload == null && nullToAbsent
+          ? const Value.absent()
+          : Value(payload),
       ownerId: ownerId == null && nullToAbsent
           ? const Value.absent()
           : Value(ownerId),
@@ -1011,6 +1046,7 @@ class PendingOperation extends DataClass
         serializer.fromJson<String>(json['type']),
       ),
       entityId: serializer.fromJson<String>(json['entityId']),
+      payload: serializer.fromJson<String?>(json['payload']),
       ownerId: serializer.fromJson<int?>(json['ownerId']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
@@ -1023,6 +1059,7 @@ class PendingOperation extends DataClass
         $PendingOperationsTable.$convertertype.toJson(type),
       ),
       'entityId': serializer.toJson<String>(entityId),
+      'payload': serializer.toJson<String?>(payload),
       'ownerId': serializer.toJson<int?>(ownerId),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
@@ -1031,11 +1068,13 @@ class PendingOperation extends DataClass
   PendingOperation copyWith({
     PendingOperationType? type,
     String? entityId,
+    Value<String?> payload = const Value.absent(),
     Value<int?> ownerId = const Value.absent(),
     DateTime? createdAt,
   }) => PendingOperation(
     type: type ?? this.type,
     entityId: entityId ?? this.entityId,
+    payload: payload.present ? payload.value : this.payload,
     ownerId: ownerId.present ? ownerId.value : this.ownerId,
     createdAt: createdAt ?? this.createdAt,
   );
@@ -1043,6 +1082,7 @@ class PendingOperation extends DataClass
     return PendingOperation(
       type: data.type.present ? data.type.value : this.type,
       entityId: data.entityId.present ? data.entityId.value : this.entityId,
+      payload: data.payload.present ? data.payload.value : this.payload,
       ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
@@ -1053,6 +1093,7 @@ class PendingOperation extends DataClass
     return (StringBuffer('PendingOperation(')
           ..write('type: $type, ')
           ..write('entityId: $entityId, ')
+          ..write('payload: $payload, ')
           ..write('ownerId: $ownerId, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
@@ -1060,13 +1101,14 @@ class PendingOperation extends DataClass
   }
 
   @override
-  int get hashCode => Object.hash(type, entityId, ownerId, createdAt);
+  int get hashCode => Object.hash(type, entityId, payload, ownerId, createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is PendingOperation &&
           other.type == this.type &&
           other.entityId == this.entityId &&
+          other.payload == this.payload &&
           other.ownerId == this.ownerId &&
           other.createdAt == this.createdAt);
 }
@@ -1074,12 +1116,14 @@ class PendingOperation extends DataClass
 class PendingOperationsCompanion extends UpdateCompanion<PendingOperation> {
   final Value<PendingOperationType> type;
   final Value<String> entityId;
+  final Value<String?> payload;
   final Value<int?> ownerId;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
   const PendingOperationsCompanion({
     this.type = const Value.absent(),
     this.entityId = const Value.absent(),
+    this.payload = const Value.absent(),
     this.ownerId = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -1087,6 +1131,7 @@ class PendingOperationsCompanion extends UpdateCompanion<PendingOperation> {
   PendingOperationsCompanion.insert({
     required PendingOperationType type,
     required String entityId,
+    this.payload = const Value.absent(),
     this.ownerId = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -1095,6 +1140,7 @@ class PendingOperationsCompanion extends UpdateCompanion<PendingOperation> {
   static Insertable<PendingOperation> custom({
     Expression<String>? type,
     Expression<String>? entityId,
+    Expression<String>? payload,
     Expression<int>? ownerId,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
@@ -1102,6 +1148,7 @@ class PendingOperationsCompanion extends UpdateCompanion<PendingOperation> {
     return RawValuesInsertable({
       if (type != null) 'type': type,
       if (entityId != null) 'entity_id': entityId,
+      if (payload != null) 'payload': payload,
       if (ownerId != null) 'owner_id': ownerId,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
@@ -1111,6 +1158,7 @@ class PendingOperationsCompanion extends UpdateCompanion<PendingOperation> {
   PendingOperationsCompanion copyWith({
     Value<PendingOperationType>? type,
     Value<String>? entityId,
+    Value<String?>? payload,
     Value<int?>? ownerId,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
@@ -1118,6 +1166,7 @@ class PendingOperationsCompanion extends UpdateCompanion<PendingOperation> {
     return PendingOperationsCompanion(
       type: type ?? this.type,
       entityId: entityId ?? this.entityId,
+      payload: payload ?? this.payload,
       ownerId: ownerId ?? this.ownerId,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
@@ -1134,6 +1183,9 @@ class PendingOperationsCompanion extends UpdateCompanion<PendingOperation> {
     }
     if (entityId.present) {
       map['entity_id'] = Variable<String>(entityId.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<String>(payload.value);
     }
     if (ownerId.present) {
       map['owner_id'] = Variable<int>(ownerId.value);
@@ -1152,6 +1204,7 @@ class PendingOperationsCompanion extends UpdateCompanion<PendingOperation> {
     return (StringBuffer('PendingOperationsCompanion(')
           ..write('type: $type, ')
           ..write('entityId: $entityId, ')
+          ..write('payload: $payload, ')
           ..write('ownerId: $ownerId, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
@@ -1566,6 +1619,7 @@ typedef $$PendingOperationsTableCreateCompanionBuilder =
     PendingOperationsCompanion Function({
       required PendingOperationType type,
       required String entityId,
+      Value<String?> payload,
       Value<int?> ownerId,
       Value<DateTime> createdAt,
       Value<int> rowid,
@@ -1574,6 +1628,7 @@ typedef $$PendingOperationsTableUpdateCompanionBuilder =
     PendingOperationsCompanion Function({
       Value<PendingOperationType> type,
       Value<String> entityId,
+      Value<String?> payload,
       Value<int?> ownerId,
       Value<DateTime> createdAt,
       Value<int> rowid,
@@ -1600,6 +1655,11 @@ class $$PendingOperationsTableFilterComposer
 
   ColumnFilters<String> get entityId => $composableBuilder(
     column: $table.entityId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payload => $composableBuilder(
+    column: $table.payload,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1633,6 +1693,11 @@ class $$PendingOperationsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get ownerId => $composableBuilder(
     column: $table.ownerId,
     builder: (column) => ColumnOrderings(column),
@@ -1658,6 +1723,9 @@ class $$PendingOperationsTableAnnotationComposer
 
   GeneratedColumn<String> get entityId =>
       $composableBuilder(column: $table.entityId, builder: (column) => column);
+
+  GeneratedColumn<String> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
 
   GeneratedColumn<int> get ownerId =>
       $composableBuilder(column: $table.ownerId, builder: (column) => column);
@@ -1708,12 +1776,14 @@ class $$PendingOperationsTableTableManager
               ({
                 Value<PendingOperationType> type = const Value.absent(),
                 Value<String> entityId = const Value.absent(),
+                Value<String?> payload = const Value.absent(),
                 Value<int?> ownerId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PendingOperationsCompanion(
                 type: type,
                 entityId: entityId,
+                payload: payload,
                 ownerId: ownerId,
                 createdAt: createdAt,
                 rowid: rowid,
@@ -1722,12 +1792,14 @@ class $$PendingOperationsTableTableManager
               ({
                 required PendingOperationType type,
                 required String entityId,
+                Value<String?> payload = const Value.absent(),
                 Value<int?> ownerId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PendingOperationsCompanion.insert(
                 type: type,
                 entityId: entityId,
+                payload: payload,
                 ownerId: ownerId,
                 createdAt: createdAt,
                 rowid: rowid,
