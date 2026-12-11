@@ -26,6 +26,7 @@ from ..schemas.freight import (
     VehicleOutput,
 )
 from ..services.freight import active_reservations, distribute_costs
+from ..services.harvest import refresh_harvest_order
 from .dependencies import AuthenticatedUser, DatabaseSession, require_profile
 
 router = APIRouter(tags=["Frete"])
@@ -250,6 +251,7 @@ def reserve_seat(
     reservations.append(reservation)
     values = distribute_costs(session, route, reservations)
     order.status_pedido = StatusPedido.CONFIRMADO
+    refresh_harvest_order(session, order)
     output = reservation_output(reservation, values[reservation.id])
     session.commit()
     return output

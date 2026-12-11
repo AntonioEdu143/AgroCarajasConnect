@@ -4,9 +4,10 @@ from fastapi import APIRouter, HTTPException, Response
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 
-from ..models import EixoRural, OcorrenciaViaria
+from ..models import EixoRural, OcorrenciaViaria, PedidoCompra
 from ..models.enums import PerfilUsuario
 from ..schemas.road_reports import RoadReportInput, RoadReportOutput
+from ..services.harvest import CONFIRMED_ORDER_STATES, refresh_harvest_order
 from .dependencies import AuthenticatedUser, DatabaseSession, require_profile
 
 router = APIRouter(prefix="/ocorrencias", tags=["Ocorrências viárias"])
@@ -56,6 +57,18 @@ def create_report(
         ):
             raise HTTPException(409, "A chave já está associada a outra ocorrência.")
         response.status_code = 200
+    else:
+        orders = session.scalars(
+            select(PedidoCompra)
+            .where(
+                PedidoCompra.eixo_origem_id == data.eixo_id,
+                PedidoCompra.status_pedido.in_(CONFIRMED_ORDER_STATES),
+            )
+            .order_by(PedidoCompra.id)
+            .with_for_update()
+        )
+        for order in orders:
+            refresh_harvest_order(session, order)
     output = RoadReportOutput.model_validate(report)
     session.commit()
     return output
