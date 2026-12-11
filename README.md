@@ -39,6 +39,8 @@ curl -i http://127.0.0.1:8000/ready   # 200
 
 ## Estrutura da API
 
+O código da API fica em `src/agrocarajasconnect/backend/`.
+
 `api.py` cria a aplicação e inclui o roteador base em `routers/base.py`. Registre novos roteadores nesse módulo.
 
 - `routers/` recebe as requisições HTTP e transforma os resultados e erros em respostas.
@@ -48,3 +50,21 @@ curl -i http://127.0.0.1:8000/ready   # 200
 - `schemas/` define os contratos HTTP com Pydantic.
 - `models/` contém os modelos declarativos do SQLAlchemy.
 - `migrations/` contém as revisões do Alembic, que usa as mesmas configurações de PostgreSQL da API.
+
+## Executar a interface Flutter Web
+
+Com Flutter (validado na versão 3.50.3) e Chrome instalados, execute a partir da raiz do projeto:
+
+```bash
+cd src/agrocarajasconnect/frontend
+flutter pub get
+flutter run -d chrome
+```
+
+Selecione Produtor, Comprador ou Motorista para abrir a área correspondente.
+A demonstração usa dados de exemplo e pode ser executada com a API desligada.
+
+O fluxo de perfis segue MVVM em `frontend/lib/profiles/`. Os modelos contêm
+os dados de exemplo, os ViewModels preparam o estado da tela e as Views montam
+a interface. O Provider disponibiliza o ViewModel de cada tela, e os
+componentes compartilhados ficam em `frontend/lib/ui/`.
