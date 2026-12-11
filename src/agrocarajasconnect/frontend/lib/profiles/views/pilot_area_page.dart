@@ -20,6 +20,7 @@ import '../../ui/widgets/app_frame.dart';
 import '../../ui/widgets/page_intro.dart';
 import '../models/demo_profile.dart';
 import 'components/profile_icon.dart';
+import 'harvest_authorization.dart';
 import 'road_conditions.dart';
 
 class PilotAreaPage extends StatelessWidget {
@@ -111,7 +112,23 @@ class PilotAreaPage extends StatelessWidget {
                   );
                 },
               ),
-            if (session.profile != DemoProfile.motorista) const OrdersList(),
+            if (session.profile == DemoProfile.produtor)
+              OrdersList(
+                extra: (order) => HarvestAuthorization(
+                  api: auth!.api,
+                  orderId: order['id'] as int,
+                ),
+              )
+            else if (session.profile == DemoProfile.comprador)
+              const OrdersList(),
+            if (session.isFieldProfile)
+              Builder(
+                builder: (context) => TrafficLight(
+                  api: auth!.api,
+                  eixoId: session.eixoId,
+                  syncRevision: context.watch<SyncViewModel>().completed,
+                ),
+              ),
             if (session.isFieldProfile)
               Builder(
                 builder: (context) => FreightPanel(
