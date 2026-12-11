@@ -148,9 +148,9 @@ class _OfferFormState extends State<OfferForm> {
                 if (viewModel.error case final error?)
                   Semantics(liveRegion: true, child: Text(error)),
                 if (viewModel.saved)
-                  const Semantics(
+                  Semantics(
                     liveRegion: true,
-                    child: Text('Oferta salva neste dispositivo.'),
+                    child: const Text('Oferta salva neste dispositivo.'),
                   ),
               ],
             ),
