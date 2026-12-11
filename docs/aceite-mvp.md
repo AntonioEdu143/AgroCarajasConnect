@@ -62,7 +62,7 @@ flutter run -d chrome --web-port 8080 --dart-define=API_BASE_URL=http://127.0.0.
 Para gerar o build destinado à origem HTTPS do piloto:
 
 ```bash
-flutter build web
+python3 tool/build_web.py
 ```
 
 Sirva `build/web`, incluindo o Service Worker, o worker do Drift e o
@@ -89,7 +89,8 @@ da interface para `index.html`.
    com GPS, foto e trafegabilidade interditada, reconecte e confirme o envio.
    Verifique o motivo do semáforo e o bloqueio da colheita. Registre a
    liberação da via e confira que a ordem aparece quando o pedido tem
-   reserva confirmada, a viagem permite o embarque e a via está liberada.
+   status confirmado, todo o volume está reservado em viagens futuras e o
+   semáforo está verde.
    Confira os itens, as quantidades e a janela de embarque.
 5. **Falhas.** Registre no GitHub os passos, o resultado esperado, o observado
    e uma evidência sem dados pessoais ou credenciais. Ao testar uma falha de
