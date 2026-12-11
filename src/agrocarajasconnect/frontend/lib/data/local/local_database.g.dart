@@ -1213,12 +1213,279 @@ class PendingOperationsCompanion extends UpdateCompanion<PendingOperation> {
   }
 }
 
+class $CachedOffersTable extends CachedOffers
+    with TableInfo<$CachedOffersTable, CachedOffer> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedOffersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  @override
+  late final GeneratedColumn<int> ownerId = GeneratedColumn<int>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _offerIdMeta = const VerificationMeta(
+    'offerId',
+  );
+  @override
+  late final GeneratedColumn<String> offerId = GeneratedColumn<String>(
+    'offer_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
+  );
+  @override
+  late final GeneratedColumn<String> payload = GeneratedColumn<String>(
+    'payload',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [ownerId, offerId, payload];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_offers';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedOffer> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('offer_id')) {
+      context.handle(
+        _offerIdMeta,
+        offerId.isAcceptableOrUnknown(data['offer_id']!, _offerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_offerIdMeta);
+    }
+    if (data.containsKey('payload')) {
+      context.handle(
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {ownerId, offerId};
+  @override
+  CachedOffer map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedOffer(
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      offerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}offer_id'],
+      )!,
+      payload: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload'],
+      )!,
+    );
+  }
+
+  @override
+  $CachedOffersTable createAlias(String alias) {
+    return $CachedOffersTable(attachedDatabase, alias);
+  }
+}
+
+class CachedOffer extends DataClass implements Insertable<CachedOffer> {
+  final int ownerId;
+  final String offerId;
+  final String payload;
+  const CachedOffer({
+    required this.ownerId,
+    required this.offerId,
+    required this.payload,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['owner_id'] = Variable<int>(ownerId);
+    map['offer_id'] = Variable<String>(offerId);
+    map['payload'] = Variable<String>(payload);
+    return map;
+  }
+
+  CachedOffersCompanion toCompanion(bool nullToAbsent) {
+    return CachedOffersCompanion(
+      ownerId: Value(ownerId),
+      offerId: Value(offerId),
+      payload: Value(payload),
+    );
+  }
+
+  factory CachedOffer.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedOffer(
+      ownerId: serializer.fromJson<int>(json['ownerId']),
+      offerId: serializer.fromJson<String>(json['offerId']),
+      payload: serializer.fromJson<String>(json['payload']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'ownerId': serializer.toJson<int>(ownerId),
+      'offerId': serializer.toJson<String>(offerId),
+      'payload': serializer.toJson<String>(payload),
+    };
+  }
+
+  CachedOffer copyWith({int? ownerId, String? offerId, String? payload}) =>
+      CachedOffer(
+        ownerId: ownerId ?? this.ownerId,
+        offerId: offerId ?? this.offerId,
+        payload: payload ?? this.payload,
+      );
+  CachedOffer copyWithCompanion(CachedOffersCompanion data) {
+    return CachedOffer(
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      offerId: data.offerId.present ? data.offerId.value : this.offerId,
+      payload: data.payload.present ? data.payload.value : this.payload,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedOffer(')
+          ..write('ownerId: $ownerId, ')
+          ..write('offerId: $offerId, ')
+          ..write('payload: $payload')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(ownerId, offerId, payload);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedOffer &&
+          other.ownerId == this.ownerId &&
+          other.offerId == this.offerId &&
+          other.payload == this.payload);
+}
+
+class CachedOffersCompanion extends UpdateCompanion<CachedOffer> {
+  final Value<int> ownerId;
+  final Value<String> offerId;
+  final Value<String> payload;
+  final Value<int> rowid;
+  const CachedOffersCompanion({
+    this.ownerId = const Value.absent(),
+    this.offerId = const Value.absent(),
+    this.payload = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedOffersCompanion.insert({
+    required int ownerId,
+    required String offerId,
+    required String payload,
+    this.rowid = const Value.absent(),
+  }) : ownerId = Value(ownerId),
+       offerId = Value(offerId),
+       payload = Value(payload);
+  static Insertable<CachedOffer> custom({
+    Expression<int>? ownerId,
+    Expression<String>? offerId,
+    Expression<String>? payload,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (ownerId != null) 'owner_id': ownerId,
+      if (offerId != null) 'offer_id': offerId,
+      if (payload != null) 'payload': payload,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedOffersCompanion copyWith({
+    Value<int>? ownerId,
+    Value<String>? offerId,
+    Value<String>? payload,
+    Value<int>? rowid,
+  }) {
+    return CachedOffersCompanion(
+      ownerId: ownerId ?? this.ownerId,
+      offerId: offerId ?? this.offerId,
+      payload: payload ?? this.payload,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (ownerId.present) {
+      map['owner_id'] = Variable<int>(ownerId.value);
+    }
+    if (offerId.present) {
+      map['offer_id'] = Variable<String>(offerId.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<String>(payload.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedOffersCompanion(')
+          ..write('ownerId: $ownerId, ')
+          ..write('offerId: $offerId, ')
+          ..write('payload: $payload, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$LocalDatabase extends GeneratedDatabase {
   _$LocalDatabase(QueryExecutor e) : super(e);
   $LocalDatabaseManager get managers => $LocalDatabaseManager(this);
   late final $LocalOffersTable localOffers = $LocalOffersTable(this);
   late final $PendingOperationsTable pendingOperations =
       $PendingOperationsTable(this);
+  late final $CachedOffersTable cachedOffers = $CachedOffersTable(this);
   late final Index pendingOperationsCreatedAt = Index(
     'pending_operations_created_at',
     'CREATE INDEX pending_operations_created_at ON pending_operations (created_at)',
@@ -1230,6 +1497,7 @@ abstract class _$LocalDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     localOffers,
     pendingOperations,
+    cachedOffers,
     pendingOperationsCreatedAt,
   ];
 }
@@ -1842,6 +2110,177 @@ typedef $$PendingOperationsTableProcessedTableManager =
       PendingOperation,
       PrefetchHooks Function()
     >;
+typedef $$CachedOffersTableCreateCompanionBuilder =
+    CachedOffersCompanion Function({
+      required int ownerId,
+      required String offerId,
+      required String payload,
+      Value<int> rowid,
+    });
+typedef $$CachedOffersTableUpdateCompanionBuilder =
+    CachedOffersCompanion Function({
+      Value<int> ownerId,
+      Value<String> offerId,
+      Value<String> payload,
+      Value<int> rowid,
+    });
+
+class $$CachedOffersTableFilterComposer
+    extends Composer<_$LocalDatabase, $CachedOffersTable> {
+  $$CachedOffersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get offerId => $composableBuilder(
+    column: $table.offerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CachedOffersTableOrderingComposer
+    extends Composer<_$LocalDatabase, $CachedOffersTable> {
+  $$CachedOffersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get offerId => $composableBuilder(
+    column: $table.offerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CachedOffersTableAnnotationComposer
+    extends Composer<_$LocalDatabase, $CachedOffersTable> {
+  $$CachedOffersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<String> get offerId =>
+      $composableBuilder(column: $table.offerId, builder: (column) => column);
+
+  GeneratedColumn<String> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+}
+
+class $$CachedOffersTableTableManager
+    extends
+        RootTableManager<
+          _$LocalDatabase,
+          $CachedOffersTable,
+          CachedOffer,
+          $$CachedOffersTableFilterComposer,
+          $$CachedOffersTableOrderingComposer,
+          $$CachedOffersTableAnnotationComposer,
+          $$CachedOffersTableCreateCompanionBuilder,
+          $$CachedOffersTableUpdateCompanionBuilder,
+          (
+            CachedOffer,
+            BaseReferences<_$LocalDatabase, $CachedOffersTable, CachedOffer>,
+          ),
+          CachedOffer,
+          PrefetchHooks Function()
+        > {
+  $$CachedOffersTableTableManager(_$LocalDatabase db, $CachedOffersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedOffersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedOffersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedOffersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> ownerId = const Value.absent(),
+                Value<String> offerId = const Value.absent(),
+                Value<String> payload = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedOffersCompanion(
+                ownerId: ownerId,
+                offerId: offerId,
+                payload: payload,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int ownerId,
+                required String offerId,
+                required String payload,
+                Value<int> rowid = const Value.absent(),
+              }) => CachedOffersCompanion.insert(
+                ownerId: ownerId,
+                offerId: offerId,
+                payload: payload,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CachedOffersTable, CachedOffer>(table),
+                  BaseReferences<
+                    _$LocalDatabase,
+                    $CachedOffersTable,
+                    CachedOffer
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CachedOffersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalDatabase,
+      $CachedOffersTable,
+      CachedOffer,
+      $$CachedOffersTableFilterComposer,
+      $$CachedOffersTableOrderingComposer,
+      $$CachedOffersTableAnnotationComposer,
+      $$CachedOffersTableCreateCompanionBuilder,
+      $$CachedOffersTableUpdateCompanionBuilder,
+      (
+        CachedOffer,
+        BaseReferences<_$LocalDatabase, $CachedOffersTable, CachedOffer>,
+      ),
+      CachedOffer,
+      PrefetchHooks Function()
+    >;
 
 class $LocalDatabaseManager {
   final _$LocalDatabase _db;
@@ -1850,4 +2289,6 @@ class $LocalDatabaseManager {
       $$LocalOffersTableTableManager(_db, _db.localOffers);
   $$PendingOperationsTableTableManager get pendingOperations =>
       $$PendingOperationsTableTableManager(_db, _db.pendingOperations);
+  $$CachedOffersTableTableManager get cachedOffers =>
+      $$CachedOffersTableTableManager(_db, _db.cachedOffers);
 }

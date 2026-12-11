@@ -4,6 +4,9 @@ import 'package:provider/provider.dart';
 import '../../auth/auth_view_model.dart';
 import '../../auth/login_page.dart';
 import '../../data/local/local_database.dart';
+import '../../offers/local_offers.dart';
+import '../../offers/offer_catalog.dart';
+import '../../offers/offer_catalog_view_model.dart';
 import '../../offers/offer_editor_view_model.dart';
 import '../../offers/offer_form.dart';
 import '../../offers/offer_store.dart';
@@ -65,7 +68,21 @@ class PilotAreaPage extends StatelessWidget {
                 ),
                 child: const OfferForm(),
               ),
+              Builder(
+                builder: (context) => LocalOffersList(
+                  store: OfferStore(context.read<LocalDatabase>(), session.id),
+                ),
+              ),
             ],
+            if (session.profile != DemoProfile.motorista)
+              ChangeNotifierProvider(
+                create: (context) => OfferCatalogViewModel(
+                  context.read<LocalDatabase>(),
+                  session.id,
+                  context.read<SyncViewModel>(),
+                ),
+                child: const OfferCatalog(),
+              ),
           ],
         ),
       ),

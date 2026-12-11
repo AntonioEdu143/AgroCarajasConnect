@@ -51,12 +51,21 @@ class PendingOperations extends Table {
   Set<Column> get primaryKey => {type, entityId};
 }
 
-@DriftDatabase(tables: [LocalOffers, PendingOperations])
+class CachedOffers extends Table {
+  IntColumn get ownerId => integer()();
+  TextColumn get offerId => text()();
+  TextColumn get payload => text()();
+
+  @override
+  Set<Column> get primaryKey => {ownerId, offerId};
+}
+
+@DriftDatabase(tables: [LocalOffers, PendingOperations, CachedOffers])
 class LocalDatabase extends _$LocalDatabase {
   LocalDatabase(super.executor);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -68,6 +77,7 @@ class LocalDatabase extends _$LocalDatabase {
       if (from < 3) {
         await migrator.addColumn(pendingOperations, pendingOperations.payload);
       }
+      if (from < 4) await migrator.createTable(cachedOffers);
     },
   );
 }
