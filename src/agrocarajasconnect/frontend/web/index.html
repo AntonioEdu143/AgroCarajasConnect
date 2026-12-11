@@ -9,6 +9,14 @@
     <title>AgroCarajás Connect</title>
   </head>
   <body style="margin: 0; background: #f7f8f1">
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('offline-worker.js')
+            .catch(error => console.debug('Cache offline indisponível neste build.', error));
+        });
+      }
+    </script>
     <script src="flutter_bootstrap.js" async></script>
   </body>
 </html>
