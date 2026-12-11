@@ -54,7 +54,9 @@ def seed(password: str) -> None:
                 profile,
                 eixo.id,
             ):
-                raise RuntimeError(f"O identificador {cpf} já pertence a outro cadastro.")
+                raise RuntimeError(
+                    f"O identificador {cpf} já pertence a outro cadastro."
+                )
 
             senha_hash = hash_password(password)
             session.execute(
@@ -77,7 +79,7 @@ def seed(password: str) -> None:
                         Veiculo(
                             motorista_id=usuario.id,
                             tipo_tracao="4x4",
-                            capacidade_maxima=Decimal("100"),
+                            capacidade_maxima=Decimal(100),
                             unidade_carga="kg",
                             placa=PLATE,
                         )
@@ -126,13 +128,19 @@ def require(condition: bool, message: str) -> None:
 
 def verify(base_url: str, password: str) -> None:
     api = Api(base_url)
-    require(api.request("GET", "/ready")["status"] == "ready", "PostgreSQL indisponível.")
+    require(
+        api.request("GET", "/ready")["status"] == "ready", "PostgreSQL indisponível."
+    )
     print("✓ API e PostgreSQL")
 
     sessions = []
     for cpf, _, profile in ACCOUNTS:
-        response = api.request("POST", "/api/login", {"cpf_cnpj": cpf, "senha": password})
-        require(response["usuario"]["perfil"] == profile, "Perfil da sessão divergente.")
+        response = api.request(
+            "POST", "/api/login", {"cpf_cnpj": cpf, "senha": password}
+        )
+        require(
+            response["usuario"]["perfil"] == profile, "Perfil da sessão divergente."
+        )
         sessions.append(response)
     producers = [item["access_token"] for item in sessions[:2]]
     buyer, driver = [item["access_token"] for item in sessions[2:]]
@@ -161,7 +169,9 @@ def verify(base_url: str, password: str) -> None:
         }
         for _ in range(2):
             saved = api.request("POST", "/api/ofertas", offer, token)
-            require(saved["id"] == offer_id, "O reenvio alterou o identificador da oferta.")
+            require(
+                saved["id"] == offer_id, "O reenvio alterou o identificador da oferta."
+            )
 
         order = api.request(
             "POST",
@@ -186,19 +196,28 @@ def verify(base_url: str, password: str) -> None:
         set(orders) <= {order["id"] for order in buyer_orders},
         "Os dois pedidos precisam aparecer na lista do comprador.",
     )
+    for token, order_id in zip(producers, orders, strict=True):
+        assessment = api.request(
+            "GET", f"/api/pedidos/{order_id}/colheita", token=token
+        )
+        require(
+            not assessment["colheita_autorizada"],
+            "A colheita foi liberada antes da confirmação do pedido e do frete.",
+        )
     print("✓ Publicação idempotente, dois pedidos e atualização de saldo")
 
     vehicles = api.request("GET", "/api/veiculos", token=driver)
     vehicle = next((item for item in vehicles if item.get("placa") == PLATE), None)
     if vehicle is None:
         raise RuntimeError("Veículo piloto indisponível para o motorista.")
+    departure = now + timedelta(hours=12)
     trip = api.request(
         "POST",
         "/api/rotas",
         {
             "veiculo_id": vehicle["id"],
             "eixo_id": axis_id,
-            "saida_prevista": (now + timedelta(hours=12)).isoformat(),
+            "saida_prevista": departure.isoformat(),
             "custo_total_viagem": "100.00",
         },
         driver,
@@ -237,15 +256,32 @@ def verify(base_url: str, password: str) -> None:
             },
             driver,
         )
-        status = api.request("GET", f"/api/eixos/{axis_id}/semaforo", token=producers[0])
-        require(status["cor"] == expected_color, f"Semáforo inesperado para {condition}.")
-        harvest = api.request(
-            "GET", f"/api/pedidos/{orders[0]}/colheita", token=producers[0]
+        status = api.request(
+            "GET", f"/api/eixos/{axis_id}/semaforo", token=producers[0]
         )
         require(
-            harvest["colheita_autorizada"] is authorized,
-            f"Estado da colheita incorreto para {condition}.",
+            status["cor"] == expected_color, f"Semáforo inesperado para {condition}."
         )
+        require(bool(status["motivo"]), "O semáforo precisa informar o motivo.")
+        for token, order_id, amount in zip(producers, orders, [30, 70], strict=True):
+            harvest = api.request(
+                "GET", f"/api/pedidos/{order_id}/colheita", token=token
+            )
+            require(
+                harvest["colheita_autorizada"] is authorized,
+                f"Estado da colheita incorreto para {condition}.",
+            )
+            if authorized:
+                require(
+                    datetime.fromisoformat(harvest["janela_limite_embarque"])
+                    == departure,
+                    "Janela de embarque divergente da saída da viagem.",
+                )
+                require(
+                    [Decimal(str(item["quantidade"])) for item in harvest["itens"]]
+                    == [amount],
+                    "Quantidade autorizada divergente do pedido.",
+                )
     print("✓ Interdição bloqueia a colheita e rota livre libera a ordem")
 
 
@@ -260,7 +296,9 @@ def main() -> None:
     )
     args = parser.parse_args()
     if not args.banco_de_teste:
-        parser.error("informe --banco-de-teste para confirmar a escrita de dados fictícios")
+        parser.error(
+            "informe --banco-de-teste para confirmar a escrita de dados fictícios"
+        )
 
     password = os.getenv("AGROCARAJAS_PILOT_PASSWORD") or getpass("Senha do piloto: ")
     if not password:
