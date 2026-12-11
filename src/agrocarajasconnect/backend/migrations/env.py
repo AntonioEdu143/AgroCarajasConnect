@@ -4,8 +4,8 @@ from alembic import context
 from sqlalchemy import create_engine
 from sqlalchemy.pool import NullPool
 
-from agrocarajasconnect.models import Base
-from agrocarajasconnect.settings.config import database_url
+from agrocarajasconnect.backend.models import Base
+from agrocarajasconnect.backend.settings.config import database_url
 
 config = context.config
 if config.config_file_name is not None:
