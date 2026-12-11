@@ -56,13 +56,13 @@ projeto. Para o aceite no Android, publique o build web e sirva a API sob
 ```bash
 cd src/agrocarajasconnect/frontend
 flutter pub get
-flutter run -d chrome --web-port 8080 --dart-define=API_BASE_URL=http://127.0.0.1:8000/api
+flutter run -d chrome --web-port 8080 --dart-define=API_BASE_URL=http://127.0.0.1:8000
 ```
 
 Para gerar o build destinado à origem HTTPS do piloto:
 
 ```bash
-flutter build web --dart-define=API_BASE_URL=/api
+flutter build web
 ```
 
 Sirva `build/web`, incluindo o Service Worker, o worker do Drift e o

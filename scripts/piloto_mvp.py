@@ -111,8 +111,10 @@ class Api:
             with urlopen(request, timeout=10) as response:
                 return json.load(response)
         except HTTPError as error:
-            detail = error.read().decode("utf-8", errors="replace")
-            raise RuntimeError(f"{method} {path}: HTTP {error.code} {detail}") from None
+            message = f"{method} {path}: HTTP {error.code}"
+            if path != "/api/login":
+                message += f" {error.read().decode('utf-8', errors='replace')}"
+            raise RuntimeError(message) from None
         except URLError as error:
             raise RuntimeError(f"{method} {path}: {error.reason}") from None
 
@@ -179,10 +181,17 @@ def verify(base_url: str, password: str) -> None:
         matches = [item for item in storefront if item["id"] == offer_id]
         require(len(matches) == 1, f"Esperada uma única publicação de {offer_id}.")
         require(Decimal(str(matches[0]["saldo_disponivel"])) == 10, "Saldo incorreto.")
+    buyer_orders = api.request("GET", "/api/pedidos", token=buyer)
+    require(
+        set(orders) <= {order["id"] for order in buyer_orders},
+        "Os dois pedidos precisam aparecer na lista do comprador.",
+    )
     print("✓ Publicação idempotente, dois pedidos e atualização de saldo")
 
     vehicles = api.request("GET", "/api/veiculos", token=driver)
-    vehicle = next(item for item in vehicles if item.get("placa") == PLATE)
+    vehicle = next((item for item in vehicles if item.get("placa") == PLATE), None)
+    if vehicle is None:
+        raise RuntimeError("Veículo piloto indisponível para o motorista.")
     trip = api.request(
         "POST",
         "/api/rotas",
@@ -262,7 +271,7 @@ def main() -> None:
             seed(password)
         else:
             verify(args.url, password)
-    except (KeyError, RuntimeError, StopIteration, ValueError) as error:
+    except (KeyError, RuntimeError, ValueError) as error:
         parser.exit(1, f"Falha no aceite: {error}\n")
 
 
