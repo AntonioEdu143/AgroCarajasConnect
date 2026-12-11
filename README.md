@@ -83,3 +83,8 @@ Ao atualizar o Drift, atualize os dois arquivos juntos. Em produção, sirva
 
 Após editar o schema, execute `dart run build_runner build` na pasta do frontend
 para atualizar o código gerado.
+
+## Aceite do piloto
+
+O [roteiro do MVP](docs/aceite-mvp.md) descreve a preparação dos perfis de teste,
+a verificação HTTP e os passos no Android e no painel.
