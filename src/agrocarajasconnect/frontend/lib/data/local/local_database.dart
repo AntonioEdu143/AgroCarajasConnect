@@ -10,6 +10,7 @@ enum PendingOperationType { publishOffer }
 
 class LocalOffers extends Table {
   TextColumn get id => text().withLength(min: 36, max: 36)();
+  IntColumn get ownerId => integer().nullable()();
   TextColumn get productName => text()();
   TextColumn get category => text()();
   TextColumn get unit => text()();
@@ -42,6 +43,7 @@ class LocalOffers extends Table {
 class PendingOperations extends Table {
   TextColumn get type => textEnum<PendingOperationType>()();
   TextColumn get entityId => text()();
+  IntColumn get ownerId => integer().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
   @override
@@ -53,5 +55,15 @@ class LocalDatabase extends _$LocalDatabase {
   LocalDatabase(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (migrator, from, to) async {
+      if (from < 2) {
+        await migrator.addColumn(localOffers, localOffers.ownerId);
+        await migrator.addColumn(pendingOperations, pendingOperations.ownerId);
+      }
+    },
+  );
 }

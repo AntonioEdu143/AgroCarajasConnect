@@ -22,6 +22,17 @@ class $LocalOffersTable extends LocalOffers
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  @override
+  late final GeneratedColumn<int> ownerId = GeneratedColumn<int>(
+    'owner_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _productNameMeta = const VerificationMeta(
     'productName',
   );
@@ -153,6 +164,7 @@ class $LocalOffersTable extends LocalOffers
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    ownerId,
     productName,
     category,
     unit,
@@ -181,6 +193,12 @@ class $LocalOffersTable extends LocalOffers
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
       context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
     }
     if (data.containsKey('product_name')) {
       context.handle(
@@ -283,6 +301,10 @@ class $LocalOffersTable extends LocalOffers
         DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}owner_id'],
+      ),
       productName: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}product_name'],
@@ -351,6 +373,7 @@ class $LocalOffersTable extends LocalOffers
 
 class LocalOffer extends DataClass implements Insertable<LocalOffer> {
   final String id;
+  final int? ownerId;
   final String productName;
   final String category;
   final String unit;
@@ -364,6 +387,7 @@ class LocalOffer extends DataClass implements Insertable<LocalOffer> {
   final DateTime createdAt;
   const LocalOffer({
     required this.id,
+    this.ownerId,
     required this.productName,
     required this.category,
     required this.unit,
@@ -380,6 +404,9 @@ class LocalOffer extends DataClass implements Insertable<LocalOffer> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
+    if (!nullToAbsent || ownerId != null) {
+      map['owner_id'] = Variable<int>(ownerId);
+    }
     map['product_name'] = Variable<String>(productName);
     map['category'] = Variable<String>(category);
     map['unit'] = Variable<String>(unit);
@@ -409,6 +436,9 @@ class LocalOffer extends DataClass implements Insertable<LocalOffer> {
   LocalOffersCompanion toCompanion(bool nullToAbsent) {
     return LocalOffersCompanion(
       id: Value(id),
+      ownerId: ownerId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ownerId),
       productName: Value(productName),
       category: Value(category),
       unit: Value(unit),
@@ -430,6 +460,7 @@ class LocalOffer extends DataClass implements Insertable<LocalOffer> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LocalOffer(
       id: serializer.fromJson<String>(json['id']),
+      ownerId: serializer.fromJson<int?>(json['ownerId']),
       productName: serializer.fromJson<String>(json['productName']),
       category: serializer.fromJson<String>(json['category']),
       unit: serializer.fromJson<String>(json['unit']),
@@ -456,6 +487,7 @@ class LocalOffer extends DataClass implements Insertable<LocalOffer> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
+      'ownerId': serializer.toJson<int?>(ownerId),
       'productName': serializer.toJson<String>(productName),
       'category': serializer.toJson<String>(category),
       'unit': serializer.toJson<String>(unit),
@@ -480,6 +512,7 @@ class LocalOffer extends DataClass implements Insertable<LocalOffer> {
 
   LocalOffer copyWith({
     String? id,
+    Value<int?> ownerId = const Value.absent(),
     String? productName,
     String? category,
     String? unit,
@@ -493,6 +526,7 @@ class LocalOffer extends DataClass implements Insertable<LocalOffer> {
     DateTime? createdAt,
   }) => LocalOffer(
     id: id ?? this.id,
+    ownerId: ownerId.present ? ownerId.value : this.ownerId,
     productName: productName ?? this.productName,
     category: category ?? this.category,
     unit: unit ?? this.unit,
@@ -510,6 +544,7 @@ class LocalOffer extends DataClass implements Insertable<LocalOffer> {
   LocalOffer copyWithCompanion(LocalOffersCompanion data) {
     return LocalOffer(
       id: data.id.present ? data.id.value : this.id,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
       productName: data.productName.present
           ? data.productName.value
           : this.productName,
@@ -544,6 +579,7 @@ class LocalOffer extends DataClass implements Insertable<LocalOffer> {
   String toString() {
     return (StringBuffer('LocalOffer(')
           ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
           ..write('productName: $productName, ')
           ..write('category: $category, ')
           ..write('unit: $unit, ')
@@ -562,6 +598,7 @@ class LocalOffer extends DataClass implements Insertable<LocalOffer> {
   @override
   int get hashCode => Object.hash(
     id,
+    ownerId,
     productName,
     category,
     unit,
@@ -579,6 +616,7 @@ class LocalOffer extends DataClass implements Insertable<LocalOffer> {
       identical(this, other) ||
       (other is LocalOffer &&
           other.id == this.id &&
+          other.ownerId == this.ownerId &&
           other.productName == this.productName &&
           other.category == this.category &&
           other.unit == this.unit &&
@@ -596,6 +634,7 @@ class LocalOffer extends DataClass implements Insertable<LocalOffer> {
 
 class LocalOffersCompanion extends UpdateCompanion<LocalOffer> {
   final Value<String> id;
+  final Value<int?> ownerId;
   final Value<String> productName;
   final Value<String> category;
   final Value<String> unit;
@@ -610,6 +649,7 @@ class LocalOffersCompanion extends UpdateCompanion<LocalOffer> {
   final Value<int> rowid;
   const LocalOffersCompanion({
     this.id = const Value.absent(),
+    this.ownerId = const Value.absent(),
     this.productName = const Value.absent(),
     this.category = const Value.absent(),
     this.unit = const Value.absent(),
@@ -625,6 +665,7 @@ class LocalOffersCompanion extends UpdateCompanion<LocalOffer> {
   });
   LocalOffersCompanion.insert({
     required String id,
+    this.ownerId = const Value.absent(),
     required String productName,
     required String category,
     required String unit,
@@ -649,6 +690,7 @@ class LocalOffersCompanion extends UpdateCompanion<LocalOffer> {
        availableUntil = Value(availableUntil);
   static Insertable<LocalOffer> custom({
     Expression<String>? id,
+    Expression<int>? ownerId,
     Expression<String>? productName,
     Expression<String>? category,
     Expression<String>? unit,
@@ -664,6 +706,7 @@ class LocalOffersCompanion extends UpdateCompanion<LocalOffer> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (ownerId != null) 'owner_id': ownerId,
       if (productName != null) 'product_name': productName,
       if (category != null) 'category': category,
       if (unit != null) 'unit': unit,
@@ -683,6 +726,7 @@ class LocalOffersCompanion extends UpdateCompanion<LocalOffer> {
 
   LocalOffersCompanion copyWith({
     Value<String>? id,
+    Value<int?>? ownerId,
     Value<String>? productName,
     Value<String>? category,
     Value<String>? unit,
@@ -698,6 +742,7 @@ class LocalOffersCompanion extends UpdateCompanion<LocalOffer> {
   }) {
     return LocalOffersCompanion(
       id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
       productName: productName ?? this.productName,
       category: category ?? this.category,
       unit: unit ?? this.unit,
@@ -720,6 +765,9 @@ class LocalOffersCompanion extends UpdateCompanion<LocalOffer> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<String>(id.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<int>(ownerId.value);
     }
     if (productName.present) {
       map['product_name'] = Variable<String>(productName.value);
@@ -772,6 +820,7 @@ class LocalOffersCompanion extends UpdateCompanion<LocalOffer> {
   String toString() {
     return (StringBuffer('LocalOffersCompanion(')
           ..write('id: $id, ')
+          ..write('ownerId: $ownerId, ')
           ..write('productName: $productName, ')
           ..write('category: $category, ')
           ..write('unit: $unit, ')
@@ -815,6 +864,17 @@ class $PendingOperationsTable extends PendingOperations
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  @override
+  late final GeneratedColumn<int> ownerId = GeneratedColumn<int>(
+    'owner_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -828,7 +888,7 @@ class $PendingOperationsTable extends PendingOperations
     defaultValue: currentDateAndTime,
   );
   @override
-  List<GeneratedColumn> get $columns => [type, entityId, createdAt];
+  List<GeneratedColumn> get $columns => [type, entityId, ownerId, createdAt];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -848,6 +908,12 @@ class $PendingOperationsTable extends PendingOperations
       );
     } else if (isInserting) {
       context.missing(_entityIdMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
     }
     if (data.containsKey('created_at')) {
       context.handle(
@@ -874,6 +940,10 @@ class $PendingOperationsTable extends PendingOperations
         DriftSqlType.string,
         data['${effectivePrefix}entity_id'],
       )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}owner_id'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -896,10 +966,12 @@ class PendingOperation extends DataClass
     implements Insertable<PendingOperation> {
   final PendingOperationType type;
   final String entityId;
+  final int? ownerId;
   final DateTime createdAt;
   const PendingOperation({
     required this.type,
     required this.entityId,
+    this.ownerId,
     required this.createdAt,
   });
   @override
@@ -911,6 +983,9 @@ class PendingOperation extends DataClass
       );
     }
     map['entity_id'] = Variable<String>(entityId);
+    if (!nullToAbsent || ownerId != null) {
+      map['owner_id'] = Variable<int>(ownerId);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -919,6 +994,9 @@ class PendingOperation extends DataClass
     return PendingOperationsCompanion(
       type: Value(type),
       entityId: Value(entityId),
+      ownerId: ownerId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ownerId),
       createdAt: Value(createdAt),
     );
   }
@@ -933,6 +1011,7 @@ class PendingOperation extends DataClass
         serializer.fromJson<String>(json['type']),
       ),
       entityId: serializer.fromJson<String>(json['entityId']),
+      ownerId: serializer.fromJson<int?>(json['ownerId']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -944,6 +1023,7 @@ class PendingOperation extends DataClass
         $PendingOperationsTable.$convertertype.toJson(type),
       ),
       'entityId': serializer.toJson<String>(entityId),
+      'ownerId': serializer.toJson<int?>(ownerId),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -951,16 +1031,19 @@ class PendingOperation extends DataClass
   PendingOperation copyWith({
     PendingOperationType? type,
     String? entityId,
+    Value<int?> ownerId = const Value.absent(),
     DateTime? createdAt,
   }) => PendingOperation(
     type: type ?? this.type,
     entityId: entityId ?? this.entityId,
+    ownerId: ownerId.present ? ownerId.value : this.ownerId,
     createdAt: createdAt ?? this.createdAt,
   );
   PendingOperation copyWithCompanion(PendingOperationsCompanion data) {
     return PendingOperation(
       type: data.type.present ? data.type.value : this.type,
       entityId: data.entityId.present ? data.entityId.value : this.entityId,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -970,36 +1053,41 @@ class PendingOperation extends DataClass
     return (StringBuffer('PendingOperation(')
           ..write('type: $type, ')
           ..write('entityId: $entityId, ')
+          ..write('ownerId: $ownerId, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(type, entityId, createdAt);
+  int get hashCode => Object.hash(type, entityId, ownerId, createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is PendingOperation &&
           other.type == this.type &&
           other.entityId == this.entityId &&
+          other.ownerId == this.ownerId &&
           other.createdAt == this.createdAt);
 }
 
 class PendingOperationsCompanion extends UpdateCompanion<PendingOperation> {
   final Value<PendingOperationType> type;
   final Value<String> entityId;
+  final Value<int?> ownerId;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
   const PendingOperationsCompanion({
     this.type = const Value.absent(),
     this.entityId = const Value.absent(),
+    this.ownerId = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   PendingOperationsCompanion.insert({
     required PendingOperationType type,
     required String entityId,
+    this.ownerId = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : type = Value(type),
@@ -1007,12 +1095,14 @@ class PendingOperationsCompanion extends UpdateCompanion<PendingOperation> {
   static Insertable<PendingOperation> custom({
     Expression<String>? type,
     Expression<String>? entityId,
+    Expression<int>? ownerId,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (type != null) 'type': type,
       if (entityId != null) 'entity_id': entityId,
+      if (ownerId != null) 'owner_id': ownerId,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -1021,12 +1111,14 @@ class PendingOperationsCompanion extends UpdateCompanion<PendingOperation> {
   PendingOperationsCompanion copyWith({
     Value<PendingOperationType>? type,
     Value<String>? entityId,
+    Value<int?>? ownerId,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
     return PendingOperationsCompanion(
       type: type ?? this.type,
       entityId: entityId ?? this.entityId,
+      ownerId: ownerId ?? this.ownerId,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -1043,6 +1135,9 @@ class PendingOperationsCompanion extends UpdateCompanion<PendingOperation> {
     if (entityId.present) {
       map['entity_id'] = Variable<String>(entityId.value);
     }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<int>(ownerId.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -1057,6 +1152,7 @@ class PendingOperationsCompanion extends UpdateCompanion<PendingOperation> {
     return (StringBuffer('PendingOperationsCompanion(')
           ..write('type: $type, ')
           ..write('entityId: $entityId, ')
+          ..write('ownerId: $ownerId, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -1088,6 +1184,7 @@ abstract class _$LocalDatabase extends GeneratedDatabase {
 typedef $$LocalOffersTableCreateCompanionBuilder =
     LocalOffersCompanion Function({
       required String id,
+      Value<int?> ownerId,
       required String productName,
       required String category,
       required String unit,
@@ -1104,6 +1201,7 @@ typedef $$LocalOffersTableCreateCompanionBuilder =
 typedef $$LocalOffersTableUpdateCompanionBuilder =
     LocalOffersCompanion Function({
       Value<String> id,
+      Value<int?> ownerId,
       Value<String> productName,
       Value<String> category,
       Value<String> unit,
@@ -1129,6 +1227,11 @@ class $$LocalOffersTableFilterComposer
   });
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get ownerId => $composableBuilder(
+    column: $table.ownerId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1204,6 +1307,11 @@ class $$LocalOffersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get productName => $composableBuilder(
     column: $table.productName,
     builder: (column) => ColumnOrderings(column),
@@ -1271,6 +1379,9 @@ class $$LocalOffersTableAnnotationComposer
   });
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
 
   GeneratedColumn<String> get productName => $composableBuilder(
     column: $table.productName,
@@ -1356,6 +1467,7 @@ class $$LocalOffersTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
+                Value<int?> ownerId = const Value.absent(),
                 Value<String> productName = const Value.absent(),
                 Value<String> category = const Value.absent(),
                 Value<String> unit = const Value.absent(),
@@ -1370,6 +1482,7 @@ class $$LocalOffersTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => LocalOffersCompanion(
                 id: id,
+                ownerId: ownerId,
                 productName: productName,
                 category: category,
                 unit: unit,
@@ -1386,6 +1499,7 @@ class $$LocalOffersTableTableManager
           createCompanionCallback:
               ({
                 required String id,
+                Value<int?> ownerId = const Value.absent(),
                 required String productName,
                 required String category,
                 required String unit,
@@ -1400,6 +1514,7 @@ class $$LocalOffersTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => LocalOffersCompanion.insert(
                 id: id,
+                ownerId: ownerId,
                 productName: productName,
                 category: category,
                 unit: unit,
@@ -1451,6 +1566,7 @@ typedef $$PendingOperationsTableCreateCompanionBuilder =
     PendingOperationsCompanion Function({
       required PendingOperationType type,
       required String entityId,
+      Value<int?> ownerId,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -1458,6 +1574,7 @@ typedef $$PendingOperationsTableUpdateCompanionBuilder =
     PendingOperationsCompanion Function({
       Value<PendingOperationType> type,
       Value<String> entityId,
+      Value<int?> ownerId,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -1486,6 +1603,11 @@ class $$PendingOperationsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnFilters(column),
@@ -1511,6 +1633,11 @@ class $$PendingOperationsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -1531,6 +1658,9 @@ class $$PendingOperationsTableAnnotationComposer
 
   GeneratedColumn<String> get entityId =>
       $composableBuilder(column: $table.entityId, builder: (column) => column);
+
+  GeneratedColumn<int> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -1578,11 +1708,13 @@ class $$PendingOperationsTableTableManager
               ({
                 Value<PendingOperationType> type = const Value.absent(),
                 Value<String> entityId = const Value.absent(),
+                Value<int?> ownerId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PendingOperationsCompanion(
                 type: type,
                 entityId: entityId,
+                ownerId: ownerId,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -1590,11 +1722,13 @@ class $$PendingOperationsTableTableManager
               ({
                 required PendingOperationType type,
                 required String entityId,
+                Value<int?> ownerId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PendingOperationsCompanion.insert(
                 type: type,
                 entityId: entityId,
+                ownerId: ownerId,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
