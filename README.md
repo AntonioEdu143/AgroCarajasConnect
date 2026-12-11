@@ -17,6 +17,10 @@ origem. Confira a conexão com o PostgreSQL em
 [localhost:8080/ready](http://localhost:8080/ready). Se a porta
 estiver ocupada, defina `WEB_PORT` antes de subir o serviço.
 
+Para criar uma conta pelo app, abra [Cadastro de perfil](http://localhost:8080/#/cadastro).
+Produtores e motoristas informam o eixo rural. Motoristas cadastram também o
+primeiro veículo, com capacidade em kg.
+
 Para entrar com contas fictícias, prepare os dados apenas no banco de teste.
 O comando pede uma senha e os identificadores estão no
 [roteiro do piloto](docs/aceite-mvp.md).
@@ -82,23 +86,21 @@ Com Flutter (validado na versão 3.50.3) e Chrome instalados, execute a partir d
 ```bash
 cd src/agrocarajasconnect/frontend
 flutter pub get
-flutter run -d chrome
+flutter run -d chrome --web-port 8080 --dart-define=API_BASE_URL=http://127.0.0.1:8000
 ```
 
-Selecione Produtor, Comprador ou Motorista para abrir a área correspondente.
-A demonstração usa dados de exemplo e pode ser executada com a API desligada.
+Inicie a API local antes de entrar. A área de cada perfil usa os dados da API
+e, nos fluxos offline, os registros locais do navegador.
 
-O fluxo de perfis segue MVVM em `frontend/lib/profiles/`. Os modelos contêm
-os dados de exemplo, os ViewModels preparam o estado da tela e as Views montam
-a interface. O Provider disponibiliza o ViewModel de cada tela, e os
-componentes compartilhados ficam em `frontend/lib/ui/`.
+O fluxo de cadastro e login fica em `frontend/lib/auth/`. A tela consulta
+`GET /api/cadastro/eixos` e cria a conta com `POST /api/perfis`. A API devolve
+a sessão do novo perfil e o Flutter abre a área correspondente.
 
 ### Banco local no navegador
 
-O Flutter abre o SQLite com Drift ao iniciar. O schema local v1 contém
-`local_offers` e `pending_operations`. O banco fica no armazenamento do
-navegador, separado do PostgreSQL da API. A edição e a sincronização de ofertas
-são etapas posteriores.
+O Flutter abre o SQLite com Drift ao iniciar. Ofertas locais, vitrine em cache e
+operações pendentes ficam no armazenamento do navegador. A fila envia os
+registros pendentes quando a conexão é restabelecida.
 
 Os arquivos `web/sqlite3.wasm` e `web/drift_worker.js` vêm da
 [release Drift 2.36.0](https://github.com/simolus3/drift/releases/tag/drift-2.36.0).

@@ -18,7 +18,7 @@ import '../../sync/sync_banner.dart';
 import '../../sync/sync_view_model.dart';
 import '../../ui/widgets/app_frame.dart';
 import '../../ui/widgets/page_intro.dart';
-import '../models/demo_profile.dart';
+import '../models/account_profile.dart';
 import 'components/profile_icon.dart';
 import 'harvest_authorization.dart';
 import 'road_conditions.dart';
@@ -26,7 +26,7 @@ import 'road_conditions.dart';
 class PilotAreaPage extends StatelessWidget {
   const PilotAreaPage({super.key, this.expectedProfile});
 
-  final DemoProfile? expectedProfile;
+  final AccountProfile? expectedProfile;
 
   @override
   Widget build(BuildContext context) {
@@ -37,8 +37,7 @@ class PilotAreaPage extends StatelessWidget {
       return AppFrame(
         child: FilledButton(
           onPressed: () =>
-              Navigator.of(context)
-                  .pushReplacementNamed(session.profile.pilotRoute),
+              Navigator.of(context).pushReplacementNamed(session.profile.route),
           child: const Text('Abrir minha área'),
         ),
       );
@@ -54,7 +53,7 @@ class PilotAreaPage extends StatelessWidget {
             auth!.api,
           ),
         ),
-        if (session.profile != DemoProfile.motorista)
+        if (session.profile != AccountProfile.motorista)
           ChangeNotifierProvider(create: (_) => OrdersViewModel(auth!.api)),
       ],
       child: AppFrame(
@@ -75,7 +74,7 @@ class PilotAreaPage extends StatelessWidget {
               icon: session.profile.icon,
             ),
             if (session.isFieldProfile) const SyncBanner(),
-            if (session.profile == DemoProfile.produtor) ...[
+            if (session.profile == AccountProfile.produtor) ...[
               const SizedBox(height: 20),
               ChangeNotifierProvider(
                 create: (context) => OfferEditorViewModel(
@@ -89,14 +88,14 @@ class PilotAreaPage extends StatelessWidget {
                 ),
               ),
             ],
-            if (session.profile != DemoProfile.motorista)
+            if (session.profile != AccountProfile.motorista)
               ChangeNotifierProvider(
                 create: (context) => OfferCatalogViewModel(
                   context.read<LocalDatabase>(),
                   session.id,
                   context.read<SyncViewModel>(),
                 ),
-                child: session.profile == DemoProfile.comprador
+                child: session.profile == AccountProfile.comprador
                     ? const BuyerCatalog()
                     : const OfferCatalog(),
               ),
@@ -112,14 +111,14 @@ class PilotAreaPage extends StatelessWidget {
                   );
                 },
               ),
-            if (session.profile == DemoProfile.produtor)
+            if (session.profile == AccountProfile.produtor)
               OrdersList(
                 extra: (order) => HarvestAuthorization(
                   api: auth!.api,
                   orderId: order['id'] as int,
                 ),
               )
-            else if (session.profile == DemoProfile.comprador)
+            else if (session.profile == AccountProfile.comprador)
               const OrdersList(),
             if (session.isFieldProfile)
               Builder(
@@ -134,7 +133,7 @@ class PilotAreaPage extends StatelessWidget {
                 builder: (context) => FreightPanel(
                   api: auth!.api,
                   sync: context.read<SyncViewModel>(),
-                  isDriver: session.profile == DemoProfile.motorista,
+                  isDriver: session.profile == AccountProfile.motorista,
                 ),
               ),
           ],

@@ -31,7 +31,7 @@ class _LoginPageState extends State<LoginPage> {
       _password.text,
     );
     if (session != null && mounted) {
-      Navigator.of(context).pushReplacementNamed(session.profile.pilotRoute);
+      Navigator.of(context).pushReplacementNamed(session.profile.route);
     }
   }
 
@@ -48,7 +48,8 @@ class _LoginPageState extends State<LoginPage> {
           const PageIntro(
             eyebrow: 'Acesso ao piloto',
             title: 'Entrar',
-            description: 'Use a conta cadastrada para o seu perfil.',
+            description:
+                'Entre com sua conta ou cadastre um perfil para começar.',
             icon: Icons.login,
           ),
           const SizedBox(height: 24),
@@ -86,9 +87,13 @@ class _LoginPageState extends State<LoginPage> {
                     child: Text(auth.busy ? 'Entrando…' : 'Entrar'),
                   ),
                   TextButton(
-                    onPressed: () =>
-                        Navigator.of(context).pushNamed('/demonstracao'),
-                    child: const Text('Abrir demonstração'),
+                    onPressed: auth.busy
+                        ? null
+                        : () {
+                            auth.clearError();
+                            Navigator.of(context).pushNamed('/cadastro');
+                          },
+                    child: const Text('Criar perfil'),
                   ),
                 ],
               ),

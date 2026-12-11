@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
 import '../data/remote/api_client.dart';
-import '../profiles/models/demo_profile.dart';
+import '../profiles/models/account_profile.dart';
 import 'session_storage_stub.dart'
     if (dart.library.js_interop) 'session_storage_web.dart';
 
@@ -23,15 +23,10 @@ class PilotSession {
   String get name => user['nome'] as String;
   int? get eixoId => user['eixo_id'] as int?;
 
-  DemoProfile get profile => switch (user['perfil']) {
-    'PRODUTOR_RURAL' => DemoProfile.produtor,
-    'COMPRADOR_URBANO' => DemoProfile.comprador,
-    'MOTORISTA_FRETEIRO' => DemoProfile.motorista,
-    _ => throw const FormatException('Perfil fora do piloto.'),
-  };
+  AccountProfile get profile => AccountProfile.fromApi(user['perfil']);
 
   bool get isValid => expiresAt.isAfter(DateTime.now());
-  bool get isFieldProfile => profile != DemoProfile.comprador;
+  bool get isFieldProfile => profile.isFieldProfile;
 }
 
 class AuthViewModel extends ChangeNotifier {
@@ -64,15 +59,28 @@ class AuthViewModel extends ChangeNotifier {
 
   ApiClient get api => ApiClient(token: session?.token);
 
-  Future<PilotSession?> login(String identifier, String password) async {
+  Future<PilotSession?> login(String identifier, String password) =>
+      _authenticate('/login', {'cpf_cnpj': identifier, 'senha': password});
+
+  Future<PilotSession?> register(JsonObject profile) =>
+      _authenticate('/perfis', profile);
+
+  Future<List<JsonObject>> registrationAxes() =>
+      _client.list('/cadastro/eixos');
+
+  void clearError() {
+    if (error == null) return;
+    error = null;
+    notifyListeners();
+  }
+
+  Future<PilotSession?> _authenticate(String path, JsonObject data) async {
+    if (busy) return null;
     busy = true;
     error = null;
     notifyListeners();
     try {
-      final response = await _client.post('/login', {
-        'cpf_cnpj': identifier,
-        'senha': password,
-      });
+      final response = await _client.post(path, data);
       final signedIn = PilotSession.fromJson(response as JsonObject);
       if (!signedIn.isValid) throw const FormatException('Sessão expirada.');
       final isField = signedIn.isFieldProfile;
