@@ -10,6 +10,7 @@ test -f .env || cp example.env .env
 uv sync
 docker compose up -d --wait db
 docker compose ps db
+uv run alembic upgrade head
 uv run agrocarajasconnect
 ```
 
@@ -45,4 +46,5 @@ curl -i http://127.0.0.1:8000/ready   # 200
 - `repositories/` executa consultas ao banco usando as conexões do SQLAlchemy.
 - `settings/` agrupa a configuração do projeto. `database.py` lê as variáveis com Pydantic, e `config.py` configura o engine e as sessões do SQLAlchemy.
 - `schemas/` define os contratos HTTP com Pydantic.
-- `models/` contém a base declarativa do SQLAlchemy para os modelos da migração S1.2.
+- `models/` contém os modelos declarativos do SQLAlchemy.
+- `migrations/` contém as revisões do Alembic, que usa as mesmas configurações de PostgreSQL da API.
