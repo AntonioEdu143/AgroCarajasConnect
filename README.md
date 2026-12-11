@@ -1,6 +1,30 @@
 # AgroCaraj-s-Connect
 Desenvolver uma plataforma web leve e acessível que conecte produtores rurais, transportadores, compradores urbanos e gestores públicos de Parauapebas, otimizando o escoamento compartilhado e a venda antecipada da produção agrícola durante o período chuvoso com base nas condições climáticas e de trafegabilidade das estradas vicinais.
 
+## Rodar o app Web com Docker Compose
+
+Na raiz do projeto, suba o frontend, a API e um banco de teste isolado.
+
+```bash
+test -f .env || cp example.env .env
+export POSTGRES_PORT=55435 POSTGRES_DB=agrocarajas_aceite
+docker compose -p agrocarajas-web up --build -d --wait web
+```
+
+Abra [localhost:8080](http://localhost:8080). O Compose executa as migrações
+antes de iniciar a API, e o Nginx serve a PWA e encaminha `/api` na mesma
+origem. Confira a conexão com o PostgreSQL em
+[localhost:8080/ready](http://localhost:8080/ready). Se a porta
+estiver ocupada, defina `WEB_PORT` antes de subir o serviço.
+
+Para entrar com contas fictícias, prepare os dados apenas no banco de teste.
+O comando pede uma senha e os identificadores estão no
+[roteiro do piloto](docs/aceite-mvp.md).
+
+```bash
+docker compose -p agrocarajas-web exec api python scripts/piloto_mvp.py preparar --banco-de-teste
+```
+
 ## Executar a API localmente
 
 Use Python 3.14, [uv](https://docs.astral.sh/uv/) e Docker Compose. Execute os comandos a partir da raiz do repositório.
